@@ -30,6 +30,6 @@ Otwórz http://localhost:5173 - strona główna pokazuje status backendu (`/api/
 ## Zasady wspólne
 
 - Diagramy tylko w PlantUML.
-- Nowa funkcjonalność = nowa gałąź + PR; PR przegląda Architekt.
+- Nowa funkcjonalność = nowa gałąź + PR powiązany z issue ([Praca z PR i issues](Praca-z-PR)); PR przegląda Architekt.
 - Nie commitujemy plików `.env` ani bazy `*.db` - tylko `.env.example`.
 - Wiki edytujemy w katalogu `wiki/` w repo (przez PR) - nie bezpośrednio na GitHubie, bo przy publikacji zmiany zostaną nadpisane.
