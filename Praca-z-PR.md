@@ -2,36 +2,55 @@
 
 Każdy PR musi być powiązany z issue z tablicy projektu - dzięki temu na tablicy widać, kto nad czym pracuje i co jest w review.
 
-## 1. Zacznij od issue
+## Podział PU na sub-issues
 
-Weź issue z tablicy projektu i przypisz siebie (**Assignees**, jeśli nie przypisany).
+Każdy przypadek użycia to issue nadrzędne (np. `PU49: Zdefiniowanie gry`) ze scenariuszem w komentarzu i **4 sub-issues**:
 
-Najprościej utworzyć gałąź z poziomu issue: **Development → Create a branch** - gałąź (i późniejszy PR z niej) jest od razu powiązana z issue.
+| Sub-issue | Zakres PR |
+|---|---|
+| `PUxx: diagram backend` | `diagrams/backend/<pu>.md` + SVG |
+| `PUxx: backend` | kod i testy backendu zgodne z diagramem |
+| `PUxx: diagram frontend` | `diagrams/frontend/<pu>-presenter.md`, `<pu>-view.md` + SVG |
+| `PUxx: frontend` | kod frontendu zgodny z diagramem |
 
-## 2. Powiąż PR z issue
+- **1 PR = 1 sub-issue.** PR zamyka swój sub-issue przez `Closes #nr` - bez `Part of` i bez częściowych zamknięć.
+- Najpierw diagram, potem kod tej samej strony. Kontrakt REST (ścieżki, parametry, pola) ustala diagram backendu - frontend z niego korzysta.
+- Issue PU zamyka Architekt, gdy wszystkie 4 sub-issues są zamknięte (postęp widać na karcie issue).
 
-W **opisie PR** (nie w tytule) dodaj słowo kluczowe i numer issue:
+## 1. Zacznij od sub-issue
+
+Weź sub-issue z tablicy projektu i przypisz siebie (**Assignees**, jeśli nie przypisany).
+
+Najprościej utworzyć gałąź z poziomu sub-issue: **Development → Create a branch** - gałąź (i późniejszy PR z niej) jest od razu powiązana z sub-issue.
+
+## 2. Powiąż PR z sub-issue
+
+W **opisie PR** (nie w tytule) dodaj słowo kluczowe i numer **sub-issue**:
 
 ```
-Closes #12
+Closes #123
 ```
 
 - Działają: `Closes`, `Fixes`, `Resolves` (też `close`, `fixed` itd.).
-- Kilka issues: `Closes #12, closes #15` - słowo kluczowe przed **każdym** numerem.
-- Po merge do `main` issue zamknie się automatycznie, a karta na tablicy przejdzie do *Done*.
-- PR tylko częściowo realizuje zadanie? Użyj `Part of #12` - to zwykła wzmianka, bez powiązania i bez zamykania issue.
+- Po merge do `main` sub-issue zamknie się automatycznie, a karta na tablicy przejdzie do *Done*.
+- Nie podawaj numeru issue PU - zamykałby cały przypadek użycia.
 
-Zapomniałeś? W otwartym PR: panel boczny **Development → ⚙ → wybierz issue**.
+Zapomniałeś? W otwartym PR: panel boczny **Development → ⚙ → wybierz sub-issue**.
 
 ## 3. Sprawdź
 
-- W PR, w panelu **Development**, widać powiązane issue.
-- W issue, w panelu **Development**, widać PR.
-- Na tablicy projektu pole **Linked pull requests** pokazuje PR przy karcie issue
+- W PR, w panelu **Development**, widać powiązany sub-issue.
+- W sub-issue, w panelu **Development**, widać PR.
+- Na tablicy projektu pole **Linked pull requests** pokazuje PR przy karcie
   (jeśli kolumny nie widać: menu widoku → **Fields** → zaznacz *Linked pull requests*).
+
+## 4. Zanim wystawisz PR
+
+Przejdź [Checklistę PR](Checklista-PR) - aktualny `main`, kontrakt front-backend, diagramy 1:1 z kodem, build/lint/testy.
 
 ## Konwencje
 
-- Gałąź: `<typ>/<nr-issue>-<krótki-opis>`, np. `feature/12-game-metadata-form`, `fix/31-cors-origin`.
-- Tytuł PR: krótko, co zmienia, np. `Formularz metadanych gry`.
+- Gałąź: `<typ>/<nr-sub-issue>-<krótki-opis>`, np. `feature/123-pu49-backend`, `diagram/124-pu49-frontend`, `fix/31-cors-origin`.
+- Tytuł PR: `PUxx: <zakres> - <co zmienia>`, np. `PU49: frontend - zapis szkicu gry`.
+- Opis PR wypełniony: co zmienia, `Closes #nr-sub-issue`, co zostaje na później.
 - Recenzent: Architekt (**Reviewers**).
