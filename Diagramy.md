@@ -32,7 +32,7 @@ Porty API mają te same nazwy na froncie i backendzie (`IGamesApi`, `IScenariosA
 - Element, który już jest na diagramie wspólnym (`frontend/interfaces`, `backend/interfaces`, `backend/data-model`), wstawiamy jako pustą klasę z odwołaniem.
 - Nowe DTO, schematy, encje i enumy rysujemy **w diagramie swojego PU** (wszystko w jednym diagramie, z polami) - **diagramów wspólnych nie edytujemy**. Na koniec iteracji Architekt przenosi je do diagramów wspólnych, żeby uniknąć konfliktów przy równoległej pracy.
 - Przejścia do innych PU: na diagramie widoku strzałka do `IYyyActions` innego PU z podpisem metody, np. `onOpenGame (PU49)`.
-- Rzeczy jeszcze niezaimplementowane: `<<planned>>` albo notka "w przygotowaniu".
+- Rzeczy niedostarczone: `<<ND>>` (not delivered).
 
 **Diagramy sekwencji**
 - *Realizacja przypadku użycia* (`use-case-realization/`) - jeden na PU, poziom komponentów i interfejsów, frontend i backend razem. Interfejs to osobna linia życia (port): `View -> IXxxActions -> useXxx -> IXxxApi -> xxxApi -> IXxxApi (REST) -> Controller -> IXxxService -> Service -> SQLite`. Scenariusz główny + alternatywne w `alt` / `opt`, inne PU przez `ref`.
@@ -40,18 +40,42 @@ Porty API mają te same nazwy na froncie i backendzie (`IGamesApi`, `IScenariosA
 
 ## Architektura
 
+Model struktury logicznej jest podzielony na **grupy funkcjonalne** - PU, które się wzajemnie wywołują i korzystają z tych samych portów API. Frontend: przegląd wywołań między grupami i diagram każdej grupy (widok -> prezenter -> port API). Podpisane są tylko wywołania prezentera innego PU (podpis = wywoływana metoda). Backend: jeden diagram grup z zależnościami między serwisami, bez podpisów.
+
+| Grupa | PU | Frontend | Backend |
+|---|---|---|---|
+| Kalendarz i wydarzenia | PU1, PU2, PU46 | useCalendar, useReservation, useEventJoin | Calendar, Reservations (+ Payment, Message), Events |
+| Panel twórcy i gry | PU25, PU49 | useCreatorPanel, useGameList, useGameDefinition | Games (też mapa PU60 i czujnik PU50) |
+| Akcje | PU51, PU62 | useActionDefinition, useDisplayActions | Actions |
+| Scenariusz | PU56, PU57, PU58 | useScenarioEditor, useNewTask, useVictoryCondition | Scenarios |
+| Mapa, komnaty i czujniki | PU60, PU59, PU50, PU35 | useMapEditor, useRoomEdit, useSensorDefinition, usePlayerMap *(ND)* | Maps (PU59, PU35) |
+
 | Diagram | Opis |
 |---|---|
 | [Model struktury logicznej - przegląd](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/logic_structure_model.md) | Warstwy frontendu i backendu oraz interfejsy między nimi (`IXxxActions`, `IXxxWindows`, `IXxxApi`, `IXxxService`) |
-| [Komponenty frontendu](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/logic_structure_frontend.md) | Widoki, prezentery i moduły API każdego PU z interfejsami |
-| [Komponenty backendu](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/logic_structure_backend.md) | Porty REST, kontrolery, serwisy, ORM i baza każdego PU |
+| [Komponenty frontendu](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/logic_structure_frontend.md) | Przegląd grup i wywołań między nimi, diagram każdej grupy (widok -> prezenter -> port API), warstwa API proxy |
+| [Komponenty backendu](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/logic_structure_backend.md) | Grupy funkcjonalne: porty REST, kontrolery, serwisy i zależności między serwisami (encje: model danych) |
 | [Diagram wdrożenia](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/deployment.md) | Węzły i artefakty: przeglądarka (SPA), serwer (FastAPI/Uvicorn), SQLite |
+
+![Frontend - grupy funkcjonalne](https://raw.githubusercontent.com/Igor-Ochocki/POP-2026Z/main/diagrams/rendered/logic_structure_frontend.svg)
+
+![Backend - grupy funkcjonalne](https://raw.githubusercontent.com/Igor-Ochocki/POP-2026Z/main/diagrams/rendered/logic_structure_backend.svg)
 
 ![Diagram wdrożenia](https://raw.githubusercontent.com/Igor-Ochocki/POP-2026Z/main/diagrams/rendered/deployment.svg)
 
+## Interfejsy i model danych
+
+Jedno źródło prawdy dla interfejsów - metody zebrane ze wszystkich PU, pogrupowane jak architektura. Diagramy PU nadal rysują swoje elementy, ale w razie rozbieżności obowiązuje wersja wspólna.
+
+| Diagram | Zawartość |
+|---|---|
+| [Interfejsy frontendu](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/interfaces.md) | Klient API, a dla każdej grupy: `IXxxActions`, `IXxxWindows`, `IXxxApi`, DTO i enumy |
+| [Interfejsy backendu](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/backend/interfaces.md) | Wyjątki, a dla każdej grupy: porty REST (`IXxxApi` z endpointami), `IXxxService`, schematy |
+| [Model danych](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/backend/data-model.md) | Encje SQLAlchemy i enumy: gry, scenariusz, akcje, kalendarz, wydarzenia oraz mapa, komnaty i czujniki |
+
 ## Frontend
 
-Wspólne: [DTO i porty API](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/interfaces.md).
+Wspólne: [interfejsy frontendu](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/interfaces.md).
 
 | PU | Presenter | Widok |
 |---|---|---|
@@ -62,10 +86,16 @@ Wspólne: [DTO i porty API](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/
 | PU51 Zdefiniowanie akcji | [action-definition-presenter](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/action-definition-presenter.md) | [action-definition-view](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/action-definition-view.md) |
 | PU56 Scenariusz w edytorze | [scenario-editor-presenter](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/scenario-editor-presenter.md) | [scenario-editor-view](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/scenario-editor-view.md) |
 | PU57 Projektowanie zadania | [new-task-presenter](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/new-task-presenter.md) | [new-task-view](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/new-task-view.md) |
+| PU46 Dołączenie do wydarzenia | [event-join-presenter](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/event-join-presenter.md) | [event-join-view](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/event-join-view.md) |
+| PU58 Definiowanie warunków zwycięstwa | [victory-condition-presenter](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/victory-condition-presenter.md) | [victory-condition-view](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/victory-condition-view.md) |
+| PU62 Wyświetlenie akcji | [action-display-presenter](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/action-display-presenter.md) | [action-display-view](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/action-display-view.md) |
+| PU60 Definicja mapy | [map-editor-presenter](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/map-editor-presenter.md) | [map-editor-view](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/map-editor-view.md) |
+| PU59 Edycja komnaty | [room-edit-presenter](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/room-edit-presenter.md) | [room-edit-view](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/room-edit-view.md) |
+| PU50 Zdefiniowanie czujnika | [sensor-definition-presenter](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/sensor-definition-presenter.md) | [sensor-definition-view](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/frontend/sensor-definition-view.md) |
 
 ## Backend
 
-Wspólne: [schematy API i wyjątki](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/backend/interfaces.md), [model danych](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/backend/data-model.md).
+Wspólne: [interfejsy backendu](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/backend/interfaces.md), [model danych](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/backend/data-model.md).
 
 | PU | Diagram (port REST, kontroler, serwis) |
 |---|---|
@@ -76,6 +106,13 @@ Wspólne: [schematy API i wyjątki](https://github.com/Igor-Ochocki/POP-2026Z/bl
 | PU51 Zdefiniowanie akcji | [action-definition](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/backend/action-definition.md) |
 | PU56 Scenariusz w edytorze | [scenario-editor](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/backend/scenario-editor.md) |
 | PU57 Projektowanie zadania | [new-task](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/backend/new-task.md) |
+| PU46 Dołączenie do wydarzenia | [join-event](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/backend/join-event.md) |
+| PU58 Definiowanie warunków zwycięstwa | [vicotry-condition-definition](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/backend/vicotry-condition-definition.md) |
+| PU62 Wyświetlenie akcji | [actions-list](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/backend/actions-list.md) |
+| PU60 Definicja mapy | [map-definition](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/backend/map-definition.md) |
+| PU59 Edycja komnaty | [room-edit](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/backend/room-edit.md) |
+| PU50 Zdefiniowanie czujnika | [sensor-definition](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/backend/sensor-definition.md) |
+| PU35 Wyświetlenie interaktywnej mapy terenu (frontend *ND*) | [player-map](https://github.com/Igor-Ochocki/POP-2026Z/blob/main/diagrams/backend/player-map.md) |
 
 
 ## Specyfikacja realizacji przypadków użycia
